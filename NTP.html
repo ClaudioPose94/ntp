@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NTP — nadie te preguntó</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0c0a;
+      color: #e8e0d0;
+      font-family: 'EB Garamond', Georgia, serif;
+      min-height: 100vh;
+    }
+
+    a { text-decoration: none; cursor: pointer; }
+
+    /* ── HEADER ── */
+    .ntp-header {
+      border-bottom: 0.5px solid #2a2820;
+      padding: 1.75rem 2.5rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .ntp-logo-wrap { display: flex; align-items: baseline; gap: 1rem; cursor: pointer; }
+
+    .ntp-logo {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #f0e8d8;
+      letter-spacing: 0.05em;
+    }
+
+    .ntp-logo-sub {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #4a4035;
+    }
+
+    .ntp-nav { display: flex; gap: 2rem; list-style: none; }
+
+    .ntp-nav a {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #6b6050;
+      transition: color 0.2s;
+    }
+
+    .ntp-nav a:hover, .ntp-nav a.active { color: #c8b89a; }
+
+    /* ── PAGES ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── HOME ── */
+    .ntp-hero {
+      padding: 5rem 2.5rem 4rem;
+      max-width: 700px;
+    }
+
+    .ntp-hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #6b6050;
+      margin-bottom: 1.5rem;
+    }
+
+    .ntp-hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.18;
+      font-weight: 700;
+      color: #f0e8d8;
+      margin: 0 0 1.5rem;
+    }
+
+    .ntp-hero-title em { font-style: italic; color: #c8a87a; }
+
+    .ntp-hero-excerpt {
+      font-size: 1.1rem;
+      line-height: 1.75;
+      color: #9a8e7e;
+      max-width: 540px;
+      margin: 0 0 2rem;
+    }
+
+    .ntp-hero-meta {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: #5a5040;
+      text-transform: uppercase;
+    }
+
+    .ntp-hero-meta span { color: #7a6a58; }
+
+    hr.ntp-divider {
+      border: none;
+      border-top: 0.5px solid #1e1c18;
+      margin: 0 2.5rem;
+    }
+
+    .ntp-section-header {
+      padding: 3rem 2.5rem 1.5rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .ntp-section-label {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #5a5040;
+    }
+
+    .ntp-section-link {
+      font-size: 12px;
+      color: #7a6a58;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .ntp-section-link:hover { color: #c8b89a; }
+
+    .ntp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 0 2.5rem;
+    }
+
+    .ntp-card {
+      padding: 2rem 0;
+      border-top: 0.5px solid #1e1c18;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .ntp-card:nth-child(odd) { padding-right: 2.5rem; }
+    .ntp-card:nth-child(even) { padding-left: 2.5rem; border-left: 0.5px solid #1e1c18; }
+    .ntp-card:hover { opacity: 0.7; }
+
+    .ntp-card-tag {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #5a5040;
+      margin-bottom: 0.75rem;
+    }
+
+    .ntp-card-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      line-height: 1.35;
+      color: #d8cfc0;
+      margin: 0 0 0.75rem;
+      font-weight: 400;
+    }
+
+    .ntp-card-excerpt {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: #6b6050;
+      margin: 0 0 1rem;
+    }
+
+    .ntp-card-meta { font-size: 11px; color: #4a4035; letter-spacing: 0.08em; }
+
+    .ntp-featured-strip {
+      margin: 3rem 2.5rem;
+      padding: 2.5rem;
+      background: #111009;
+      border: 0.5px solid #2a2820;
+      border-radius: 2px;
+      display: flex;
+      gap: 3rem;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .ntp-featured-strip:hover { opacity: 0.75; }
+
+    .ntp-strip-number {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 4rem;
+      color: #2a2820;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .ntp-strip-tag {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #7a6a58;
+      margin-bottom: 0.5rem;
+    }
+
+    .ntp-strip-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.4rem;
+      color: #e0d8c8;
+      margin: 0 0 0.75rem;
+      line-height: 1.3;
+    }
+
+    .ntp-strip-text {
+      font-size: 0.9rem;
+      color: #6b6050;
+      line-height: 1.7;
+    }
+
+    /* ── TEXTO ABIERTO ── */
+    .ntp-breadcrumb {
+      padding: 1.5rem 2.5rem 0;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #4a4035;
+      cursor: pointer;
+    }
+
+    .ntp-breadcrumb:hover { color: #7a6a58; }
+
+    .ntp-article {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 4rem 2.5rem 6rem;
+    }
+
+    .ntp-article-tag {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #6b6050;
+      margin-bottom: 1.25rem;
+    }
+
+    .ntp-article-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.2;
+      font-weight: 700;
+      color: #f0e8d8;
+      margin: 0 0 2rem;
+    }
+
+    .ntp-article-meta {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 0.5px solid #1e1c18;
+      margin-bottom: 2.5rem;
+    }
+
+    .ntp-author { display: flex; align-items: center; gap: 0.6rem; }
+
+    .ntp-author-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1e1c18;
+      border: 0.5px solid #3a3028;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #7a6a58;
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .ntp-author-name { font-size: 13px; color: #9a8e7e; letter-spacing: 0.05em; }
+
+    .ntp-meta-sep { width: 1px; height: 14px; background: #2a2820; }
+
+    .ntp-meta-info { font-size: 12px; color: #4a4035; letter-spacing: 0.08em; }
+
+    .ntp-body {
+      font-size: 1.15rem;
+      line-height: 1.85;
+      color: #b8afa0;
+    }
+
+    .ntp-body p { margin: 0 0 1.6em; }
+
+    .ntp-body p:first-child::first-letter {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 3.8rem;
+      font-weight: 700;
+      color: #c8a87a;
+      float: left;
+      line-height: 0.78;
+      margin-right: 0.1em;
+      margin-top: 0.12em;
+    }
+
+    .ntp-body em { font-style: italic; color: #b8a890; }
+
+    .ntp-article-end {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 0.5px solid #1e1c18;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ntp-end-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #3a3028;
+    }
+
+    .ntp-back-btn {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7a6a58;
+      background: none;
+      border: 0.5px solid #2a2820;
+      padding: 0.5rem 1.25rem;
+      cursor: pointer;
+      font-family: 'EB Garamond', Georgia, serif;
+      border-radius: 1px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .ntp-back-btn:hover { color: #c8b89a; border-color: #4a4035; }
+
+    /* ── TODOS LOS TEXTOS ── */
+    .ntp-page-hero {
+      padding: 4rem 2.5rem 3rem;
+      border-bottom: 0.5px solid #1e1c18;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .ntp-page-hero h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      color: #f0e8d8;
+      line-height: 1.2;
+    }
+
+    .ntp-page-hero h1 em { font-style: italic; color: #c8a87a; }
+
+    .ntp-count {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #4a4035;
+      white-space: nowrap;
+      padding-bottom: 0.3rem;
+    }
+
+    .ntp-filters {
+      display: flex;
+      padding: 1.5rem 2.5rem;
+      border-bottom: 0.5px solid #1e1c18;
+    }
+
+    .ntp-filter-btn {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #4a4035;
+      background: none;
+      border: none;
+      border-bottom: 1px solid transparent;
+      padding: 0.4rem 0;
+      margin-right: 2rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .ntp-filter-btn:hover { color: #9a8e7e; }
+    .ntp-filter-btn.active { color: #c8b89a; border-bottom-color: #c8a87a; }
+
+    .ntp-list { padding: 0 2.5rem; }
+
+    .ntp-item {
+      display: flex;
+      align-items: baseline;
+      gap: 2rem;
+      padding: 2.25rem 0;
+      border-bottom: 0.5px solid #1e1c18;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .ntp-item:hover { opacity: 0.68; }
+
+    .ntp-item-num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.1rem;
+      color: #2a2820;
+      min-width: 28px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .ntp-item-body { flex: 1; }
+
+    .ntp-item-tag {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #5a5040;
+      margin-bottom: 0.5rem;
+    }
+
+    .ntp-item-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.3rem;
+      color: #d8cfc0;
+      margin: 0 0 0.5rem;
+      font-weight: 400;
+      line-height: 1.3;
+    }
+
+    .ntp-item-excerpt {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #5a5040;
+      max-width: 560px;
+    }
+
+    .ntp-item-meta {
+      font-size: 11px;
+      color: #3a3028;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── SOBRE MÍ ── */
+    .ntp-about-page {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 5rem 2.5rem 7rem;
+    }
+
+    .ntp-page-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #4a4035;
+      margin-bottom: 1.5rem;
+    }
+
+    .ntp-about-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      color: #f0e8d8;
+      margin: 0 0 3rem;
+      line-height: 1.15;
+    }
+
+    .ntp-about-title em { font-style: italic; color: #c8a87a; }
+
+    .ntp-avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+      padding-bottom: 3rem;
+      border-bottom: 0.5px solid #1e1c18;
+    }
+
+    .ntp-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #1a1814;
+      border: 0.5px solid #3a3028;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 14px;
+      color: #7a6a58;
+      flex-shrink: 0;
+    }
+
+    .ntp-avatar-name { font-size: 1rem; color: #d8cfc0; margin: 0 0 0.2rem; }
+    .ntp-avatar-handle { font-size: 12px; color: #4a4035; letter-spacing: 0.08em; }
+
+    .ntp-about-body {
+      font-size: 1.15rem;
+      line-height: 1.85;
+      color: #9a8e7e;
+    }
+
+    .ntp-about-body p { margin: 0 0 1.6em; }
+    .ntp-about-body strong { color: #c8b89a; font-weight: 500; }
+    .ntp-about-body em { font-style: italic; color: #b8a890; }
+
+    .ntp-quote {
+      margin: 2.5rem 0;
+      padding: 1.5rem 2rem;
+      border-left: 2px solid #3a3028;
+      background: #111009;
+    }
+
+    .ntp-quote p {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      color: #c8b89a;
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    .ntp-footer {
+      padding: 2rem 2.5rem;
+      border-top: 0.5px solid #1e1c18;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+    }
+
+    .ntp-footer-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: #3a3028;
+      text-transform: uppercase;
+    }
+
+    .ntp-footer-copy { font-size: 11px; color: #3a3028; }
+
+    @media (max-width: 600px) {
+      .ntp-header { padding: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+      .ntp-logo-sub { display: none; }
+      .ntp-nav { gap: 1.25rem; }
+      .ntp-hero, .ntp-article, .ntp-about-page { padding-left: 1.5rem; padding-right: 1.5rem; }
+      hr.ntp-divider { margin: 0 1.5rem; }
+      .ntp-section-header, .ntp-grid, .ntp-list, .ntp-filters, .ntp-page-hero { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .ntp-featured-strip { margin: 2rem 1.5rem; flex-direction: column; gap: 1rem; }
+      .ntp-strip-number { font-size: 2.5rem; }
+      .ntp-grid { grid-template-columns: 1fr; }
+      .ntp-card:nth-child(even) { border-left: none; padding-left: 0; }
+      .ntp-item { flex-wrap: wrap; }
+      .ntp-item-meta { width: 100%; padding-left: 44px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="ntp-header">
+    <div class="ntp-logo-wrap" onclick="goTo('home')">
+      <span class="ntp-logo">NTP</span>
+      <span class="ntp-logo-sub">nadie te preguntó</span>
+    </div>
+    <nav>
+      <ul class="ntp-nav">
+        <li><a onclick="goTo('textos')" id="nav-textos">Reflexiones &amp; Ensayos</a></li>
+        <li><a onclick="goTo('sobre')" id="nav-sobre">Sobre mí</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <div id="page-home" class="page active">
+    <section class="ntp-hero">
+      <p class="ntp-hero-eyebrow">Texto destacado &nbsp;·&nbsp; Reflexión</p>
+      <h1 class="ntp-hero-title">El día que me<br>recibí <em>de padre</em></h1>
+      <p class="ntp-hero-excerpt">La carrera para la que nadie te prepara llega en tres momentos. El primero es biológico. El último, inevitable. Y el del medio depende enteramente de vos.</p>
+      <p class="ntp-hero-meta"><span>Marzo 2026</span> &nbsp;·&nbsp; 3 min de lectura</p>
+    </section>
+
+    <hr class="ntp-divider">
+
+    <div class="ntp-section-header">
+      <span class="ntp-section-label">Textos recientes</span>
+      <span class="ntp-section-link" onclick="goTo('textos')">Ver todos →</span>
+    </div>
+
+    <div class="ntp-grid">
+      <article class="ntp-card" onclick="goTo('texto1')">
+        <p class="ntp-card-tag">Reflexión</p>
+        <h2 class="ntp-card-title">El día que me recibí de padre</h2>
+        <p class="ntp-card-excerpt">La carrera para la que nadie te prepara llega en tres grandes momentos.</p>
+        <p class="ntp-card-meta">Marzo 2026 &nbsp;·&nbsp; 3 min</p>
+      </article>
+      <article class="ntp-card" onclick="goTo('texto2')">
+        <p class="ntp-card-tag">Ensayo</p>
+        <h2 class="ntp-card-title">¿Para qué sirve lo que no sirve?</h2>
+        <p class="ntp-card-excerpt">Ser hincha, ser padre, pensar por pensar: acciones sin beneficio inmediato que nos transforman.</p>
+        <p class="ntp-card-meta">Marzo 2026 &nbsp;·&nbsp; 4 min</p>
+      </article>
+    </div>
+
+    <div class="ntp-featured-strip" onclick="goTo('texto2')">
+      <div class="ntp-strip-number">02</div>
+      <div>
+        <p class="ntp-strip-tag">Ensayo &nbsp;·&nbsp; Lectura recomendada</p>
+        <h3 class="ntp-strip-title">¿Para qué sirve lo que no sirve?</h3>
+        <p class="ntp-strip-text">Quizás lo verdaderamente útil sea aquello que sostiene la vida cuando el mundo le da la espalda.</p>
+      </div>
+    </div>
+
+    <footer class="ntp-footer">
+      <span class="ntp-footer-name">NTP</span>
+      <span class="ntp-footer-copy">Santiago, 2026</span>
+    </footer>
+  </div>
+
+  <!-- TEXTO 1 -->
+  <div id="page-texto1" class="page">
+    <p class="ntp-breadcrumb" onclick="goTo('textos')">← Todos los textos</p>
+    <article class="ntp-article">
+      <p class="ntp-article-tag">Reflexión</p>
+      <h1 class="ntp-article-title">El día que me recibí de padre</h1>
+      <div class="ntp-article-meta">
+        <div class="ntp-author">
+          <div class="ntp-author-dot">HV</div>
+          <span class="ntp-author-name">Hagovuruguayo</span>
+        </div>
+        <div class="ntp-meta-sep"></div>
+        <span class="ntp-meta-info">Marzo 2026 &nbsp;·&nbsp; 3 min de lectura</span>
+      </div>
+      <div class="ntp-body">
+        <p>La conmemoración de recibirse siempre está asociada con festejos, o por lo menos con haber hecho un esfuerzo. Mucha gente se recibe de médico después de años y años de prácticas y estudios, los contadores aprenden distintas fórmulas para llegar a lo que su cliente necesita y los abogados aprenden tantos casos y leyes como les da la vida para salvar, en muchos casos, a sus defendidos. Pero hoy no voy a hablar de ellos, sino de una carrera a la cual no te prepara la vida: la de recibirse de padre.</p>
+        <p>Yo también creí que tener un hijo ya te daba el título, verlo crecer era el máster, y cuando se iban de tu casa eran las menciones honoríficas. Pero al parecer la graduación llega en tres grandes momentos que voy a pasar a explicar.</p>
+        <p>El primer momento que yo puedo identificar como padre es cuando nace el bebé — es lo que voy a llamar <em>físicamente soy padre</em> — y eso es innegable a la vista o a la ley. Tengo una persona que tiene un apellido idéntico al mío, la cual de ahora en adelante depende de mí tanto sentimental como económicamente.</p>
+        <p>Luego podemos hablar de cuando decidís de qué manera vas a ser padre: de una forma presente y segura, la cual conlleva a que hablen mal de ti en el psicólogo pero solo de una manera leve y amorosa, o directamente te vas a convertir en "El que no puede ser nombrado".</p>
+        <p>Y la tercera y última es cuando tu papá deja de existir en este plano. Ese día te encontrás que ahora sos el primero en la cadena de mando, que no hay a quien pedirle consejos, que ni siquiera tenés la excusa para hacerlo cargo de tus traumas.</p>
+      </div>
+      <div class="ntp-article-end">
+        <span class="ntp-end-label">— fin —</span>
+        <button class="ntp-back-btn" onclick="goTo('textos')">← Volver al inicio</button>
+      </div>
+    </article>
+    <footer class="ntp-footer">
+      <span class="ntp-footer-name">NTP</span>
+      <span class="ntp-footer-copy">Santiago, 2026</span>
+    </footer>
+  </div>
+
+  <!-- TEXTO 2 -->
+  <div id="page-texto2" class="page">
+    <p class="ntp-breadcrumb" onclick="goTo('textos')">← Todos los textos</p>
+    <article class="ntp-article">
+      <p class="ntp-article-tag">Ensayo</p>
+      <h1 class="ntp-article-title">¿Para qué sirve lo que no sirve?</h1>
+      <div class="ntp-article-meta">
+        <div class="ntp-author">
+          <div class="ntp-author-dot">HV</div>
+          <span class="ntp-author-name">Hagovuruguayo</span>
+        </div>
+        <div class="ntp-meta-sep"></div>
+        <span class="ntp-meta-info">Marzo 2026 &nbsp;·&nbsp; 4 min de lectura</span>
+      </div>
+      <div class="ntp-body">
+        <p>Vivimos rodeados de exigencias de utilidad, eficiencia, resultado. Sin embargo, me pregunto si no es justamente lo inútil — lo que no genera ganancia ni progreso visible — lo que más nos sostiene. Ser hincha de un equipo, tener un hijo o pensar por el puro acto de pensar: acciones sin beneficio inmediato, pero que nos transforman por dentro. ¿Y si lo que no sirve para nada es lo único que, en realidad, vale la pena?</p>
+        <p>Aristóteles hablaba de la <em>eudaimonía</em> como fin último, una vida plena guiada por la virtud. Si eso es así, entonces los actos que parecen inútiles podrían ser los más significativos. No sirven para producir cosas, pero nos hacen ser quienes somos. Tal vez el problema no esté en los actos, sino en la vara con que los medimos.</p>
+        <p>Ser padre encarna esta lógica. Pasarse la noche en vela, calmar un llanto, repetir un gesto una y otra vez: no hay utilidad inmediata en eso, y sin embargo lo hacemos. Es darlo todo sin garantías. No por una recompensa, sino por una necesidad interna de cuidar, de amar, de estar. Una filosofía encarnada.</p>
+        <p>Y lo más fuerte es que quizás tu hijo nunca lo recuerde. No quedará registro de tus desvelos ni de tus brazos sosteniéndolo. Aceptás que su libertad será más importante que tu memoria en ella. Amar así es ofrecerse al olvido sin resentimiento. Es dar sentido sin esperar reconocimiento.</p>
+        <p>Probablemente nadie celebre tu entrega. Ni tu club te rinda homenaje, ni tus textos perduren. Y aun así, ahí está la belleza de lo mal llamado inútil: en los gestos que no cotizan, pero nos construyen. Quizás lo verdaderamente útil sea aquello que sostiene la vida cuando el mundo le da la espalda.</p>
+        <p><em>¿Qué es entonces, lo que verdaderamente sirve?</em></p>
+      </div>
+      <div class="ntp-article-end">
+        <span class="ntp-end-label">— fin —</span>
+        <button class="ntp-back-btn" onclick="goTo('textos')">← Volver al inicio</button>
+      </div>
+    </article>
+    <footer class="ntp-footer">
+      <span class="ntp-footer-name">NTP</span>
+      <span class="ntp-footer-copy">Santiago, 2026</span>
+    </footer>
+  </div>
+
+  <!-- TODOS LOS TEXTOS -->
+  <div id="page-textos" class="page">
+    <div class="ntp-page-hero">
+      <h1>Todos los<br><em>textos</em></h1>
+      <span class="ntp-count" id="count">2 textos</span>
+    </div>
+    <div class="ntp-filters">
+      <button class="ntp-filter-btn active" onclick="filter('todos', this)">Todos</button>
+      <button class="ntp-filter-btn" onclick="filter('ensayo', this)">Ensayos</button>
+      <button class="ntp-filter-btn" onclick="filter('reflexión', this)">Reflexiones</button>
+    </div>
+    <div class="ntp-list" id="list"></div>
+    <footer class="ntp-footer">
+      <span class="ntp-footer-name">NTP</span>
+      <span class="ntp-footer-copy">Santiago, 2026</span>
+    </footer>
+  </div>
+
+  <!-- SOBRE MÍ -->
+  <div id="page-sobre" class="page">
+    <div class="ntp-about-page">
+      <p class="ntp-page-eyebrow">Sobre mí</p>
+      <h1 class="ntp-about-title">A nadie le importa<br>lo que pienso.<br><em>Y aun así.</em></h1>
+      <div class="ntp-avatar-row">
+        <div class="ntp-avatar">HV</div>
+        <div>
+          <p class="ntp-avatar-name">Hagovuruguayo</p>
+          <p class="ntp-avatar-handle">Santiago, Chile</p>
+        </div>
+      </div>
+      <div class="ntp-about-body">
+        <p>Nadie te preguntó. Eso es lo primero que hay que entender sobre este sitio. No hubo una encuesta, no hubo demanda, no existe ningún vacío en internet que yo viniera a llenar. Me senté a escribir porque sí, que es probablemente la razón más honesta que existe.</p>
+        <div class="ntp-quote">
+          <p>En lo insignificante de las cosas es donde está el verdadero valor. El problema es que hay que detenerse a mirarlo.</p>
+        </div>
+        <p>Escribo sobre lo cotidiano porque lo cotidiano es lo único que conozco bien. Sobre ser padre sin manual, sobre las conversaciones que no tuve, sobre el aburrimiento y lo que aparece cuando te aburrís de verdad. <strong>Nada de esto es urgente.</strong> Nada de esto cambiará el mundo. Pero a veces una idea pequeña, dicha en voz alta, le da nombre a algo que alguien llevaba tiempo sin poder nombrar.</p>
+        <p>Eso alcanza. O al menos, <em>nadie me preguntó si alcanzaba</em> y lo hice igual.</p>
+      </div>
+    </div>
+    <footer class="ntp-footer">
+      <span class="ntp-footer-name">NTP</span>
+      <span class="ntp-footer-copy">Santiago, 2026</span>
+    </footer>
+  </div>
+
+  <script>
+    const textos = [
+      { id: 'texto1', num: '01', tag: 'Reflexión', titulo: 'El día que me recibí de padre', excerpt: 'La carrera para la que nadie te prepara llega en tres grandes momentos. El primero es biológico. El último, inevitable.', fecha: 'Marzo 2026', lectura: '3 min' },
+      { id: 'texto2', num: '02', tag: 'Ensayo', titulo: '¿Para qué sirve lo que no sirve?', excerpt: 'Ser hincha, ser padre, pensar por pensar: acciones sin beneficio inmediato que nos transforman por dentro.', fecha: 'Marzo 2026', lectura: '4 min' }
+    ];
+
+    let filtroActual = 'todos';
+
+    function goTo(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.querySelectorAll('.ntp-nav a').forEach(a => a.classList.remove('active'));
+      if (page === 'textos' || page === 'texto1' || page === 'texto2') {
+        document.getElementById('nav-textos').classList.add('active');
+      } else if (page === 'sobre') {
+        document.getElementById('nav-sobre').classList.add('active');
+      }
+      window.scrollTo(0, 0);
+      if (page === 'textos') renderList();
+    }
+
+    function filter(cat, btn) {
+      filtroActual = cat;
+      document.querySelectorAll('.ntp-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderList();
+    }
+
+    function renderList() {
+      const lista = document.getElementById('list');
+      const countEl = document.getElementById('count');
+      const filtrados = filtroActual === 'todos'
+        ? textos
+        : textos.filter(t => t.tag.toLowerCase() === filtroActual);
+
+      countEl.textContent = filtrados.length + (filtrados.length === 1 ? ' texto' : ' textos');
+
+      lista.innerHTML = filtrados.map(t => `
+        <div class="ntp-item" onclick="goTo('${t.id}')">
+          <span class="ntp-item-num">${t.num}</span>
+          <div class="ntp-item-body">
+            <p class="ntp-item-tag">${t.tag}</p>
+            <h2 class="ntp-item-title">${t.titulo}</h2>
+            <p class="ntp-item-excerpt">${t.excerpt}</p>
+          </div>
+          <span class="ntp-item-meta">${t.fecha} · ${t.lectura}</span>
+        </div>
+      `).join('');
+    }
+
+    renderList();
+  </script>
+</body>
+</html>
